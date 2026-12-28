@@ -1,0 +1,16 @@
+# Progresso e opções de quem joga (o jogo cria sozinho)
+progresso.json
+opcoes.json
+
+# Cópias de segurança e prévias antigas
+copias/
+previa_chefe/
+
+# Anotações de trabalho
+CLAUDE.md
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
