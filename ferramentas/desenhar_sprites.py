@@ -1,4 +1,4 @@
-"""Desenha os lixos, a latinha, a mancha, os blocos da ponte, o trio elétrico e o Galo.
+"""Desenha os lixos, a latinha, a mancha, os blocos, o trio elétrico e o Galo.
 
 Tudo vai para assets/sprites/. Para mudar um desenho, altere aqui e rode de novo.
 Uso:  python ferramentas/desenhar_sprites.py
@@ -152,42 +152,8 @@ def mancha():
     salvar("mancha", quadros)
 
 
-# ---------------------------------------------------------------- ponte
+# ---------------------------------------------------------------- blocos e poste comum
 def blocos():
-    # piso da ponte: calçada em ondas, meio-fio e viga de concreto
-    piso = tela(16, 46)
-    piso.fill((150, 140, 152))
-    for x in range(16):
-        onda = round(1.5 * math.sin(x * math.pi / 8))
-        for y in range(1, 9):
-            preto = (y + onda) % 8 in (3, 4, 5)
-            piso.set_at((x, y), (74, 66, 92) if preto else (226, 214, 204))
-    pygame.draw.rect(piso, (250, 240, 226), (0, 0, 16, 1))
-    pygame.draw.rect(piso, CONTORNO, (0, 9, 16, 1))
-    pygame.draw.rect(piso, (178, 166, 172), (0, 10, 16, 3))
-    pygame.draw.rect(piso, (112, 102, 126), (0, 22, 16, 3))
-    pygame.draw.rect(piso, (0, 0, 0, 0), (0, 25, 16, 21))
-    pygame.draw.rect(piso, CONTORNO, (0, 25, 16, 1))
-    pygame.draw.rect(piso, (112, 102, 126), (7, 14, 2, 6))
-
-    # ponta quebrada, com o ferro aparecendo; o jogo espelha para o outro lado
-    ponta = piso.copy()
-    for y in range(26):
-        falta = (0, 0, 0, 1, 2, 1, 0, 2, 3, 2, 3, 5, 4, 3, 5, 6, 5, 4, 6, 7, 6, 8, 9, 8, 9, 10)[y]
-        pygame.draw.rect(ponta, (0, 0, 0, 0), (16 - falta, y, falta, 1))
-        if falta:
-            ponta.set_at((15 - falta, y), CONTORNO)
-    for y in (12, 18):
-        pygame.draw.line(ponta, CORES["o"], (10, y), (15, y + 1))
-    salvar("piso_ponte", [piso, ponta])
-
-    pilar = tela(26, 24)
-    pygame.draw.rect(pilar, (112, 102, 126), (3, 0, 20, 24))
-    pygame.draw.rect(pilar, (150, 140, 152), (0, 0, 26, 4))
-    pygame.draw.rect(pilar, (150, 140, 152), (4, 4, 5, 20))
-    pygame.draw.rect(pilar, (80, 72, 98), (18, 4, 5, 20))
-    salvar("pilar", [pilar])
-
     caixa = tela(16, 16)            # caixa de som
     caixa.fill(CONTORNO)
     pygame.draw.rect(caixa, CORES["D"], (1, 1, 14, 14))
@@ -207,15 +173,6 @@ def blocos():
     for i, cor in enumerate("RYGB"):
         pygame.draw.polygon(tabua, CORES[cor], [(i * 4, 5), (i * 4 + 3, 5), (i * 4 + 1, 8)])
     salvar("tabua", [tabua])
-
-    grade = tela(32, 22)            # guarda-corpo da ponte
-    pygame.draw.rect(grade, (206, 196, 200), (0, 0, 32, 3))
-    pygame.draw.rect(grade, (130, 120, 142), (0, 3, 32, 1))
-    pygame.draw.rect(grade, (170, 160, 172), (0, 18, 32, 4))
-    for x in range(2, 32, 8):
-        pygame.draw.rect(grade, (190, 180, 188), (x, 4, 3, 14))
-        pygame.draw.rect(grade, (130, 120, 142), (x + 3, 4, 1, 14))
-    salvar("grade", [grade])
 
     poste = tela(28, 112)
     pygame.draw.rect(poste, (54, 60, 84), (12, 12, 3, 100))
