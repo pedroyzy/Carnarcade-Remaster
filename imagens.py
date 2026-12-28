@@ -16,6 +16,10 @@ def abrir(nome, pasta="sprites"):
     return _prontas[chave]
 
 
+def existe(nome, pasta="sprites"):
+    return os.path.exists(os.path.join(ASSETS, pasta, nome + ".png"))
+
+
 def cortar(nome, largura, pasta="sprites"):
     """Separa uma tira em quadros de mesma largura. Devolve (normais, espelhados)."""
     chave = (pasta, nome, largura)

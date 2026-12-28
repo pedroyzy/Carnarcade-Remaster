@@ -5,7 +5,7 @@ import random
 import pygame
 
 from config import ALTURA, BLOCO, CHAO, LARGURA
-from imagens import abrir, cortar, misturar
+from imagens import abrir, cortar, existe, misturar
 
 # Cores de cada hora: 0 tarde, 1 pôr do sol, 2 noite, 3 amanhecer
 HORAS = [
@@ -28,6 +28,7 @@ LUGARES = {
     "ponte": {"centro": True, "agua": True, "grade": True, "trio": True},
 }
 HORIZONTE = 172     # onde a água encontra a outra margem
+PEDACO = 160        # a largura das paisagens tem de ser múltipla disto
 
 
 def cores_da_hora(hora):
@@ -44,10 +45,16 @@ class Cenario:
         self.tempo = 0
         self.passo_da_hora = None
         self.tingidas = {}
+        self.pedacos = {}
+        self.renovou = False
         sorteio = random.Random(9)
         self.estrelas = [(sorteio.randrange(LARGURA), sorteio.randrange(120), sorteio.randrange(60))
                          for _ in range(70)]
         self.brilho = self.criar_brilho()
+        # desenhos que nem todo lugar tem
+        self.longe = "longe_" + lugar if existe("longe_" + lugar) else None
+        self.poste = "poste_" + lugar if existe("poste_" + lugar) else "poste"
+        self.pisos = abrir("piso_" + lugar).get_width() // 16 - 1       # o último quadro é a ponta
 
     @staticmethod
     def criar_brilho():
@@ -81,6 +88,39 @@ class Cenario:
             self.tingidas[chave] = imagem
         return self.tingidas[chave]
 
+    def forca_das_luzes(self):
+        """Janelas e letreiros: acendem no pôr do sol e quase somem quando amanhece."""
+        if self.hora < 2.5:
+            return max(0, min(1, (self.hora - 0.4) / 0.7))
+        return 1 - 0.7 * min(1, (self.hora - 2.5) / 0.5)
+
+    def pedaco(self, nome, i):
+        """Um pedaço da paisagem com a luz da hora e, por cima, o que acende à noite (luzes_<nome>).
+
+        Pintar a paisagem toda de uma vez dava uma travadinha: por quadro, só um pedaço se renova.
+        """
+        passo, imagem = self.pedacos.get((nome, i), (None, None))
+        if passo == self.passo_da_hora:
+            return imagem
+        if imagem and self.renovou and abs(passo - self.passo_da_hora) <= 2:
+            return imagem
+        area = (i * PEDACO, 0, PEDACO, abrir(nome).get_height())
+        imagem = abrir(nome).subsurface(area).copy()
+        imagem.fill(self.cores["luz"], special_flags=pygame.BLEND_RGB_MULT)
+        forca = self.forca_das_luzes()
+        if forca > 0 and existe("luzes_" + nome):
+            luzes = abrir("luzes_" + nome).subsurface(area).copy()
+            luzes.fill((255, 255, 255, int(255 * forca)), special_flags=pygame.BLEND_RGBA_MULT)
+            imagem.blit(luzes, (0, 0))
+        self.pedacos[nome, i] = self.passo_da_hora, imagem
+        self.renovou = True
+        return imagem
+
+    def desenhar_paisagem(self, tela, nome, base, deslocamento):
+        largura, altura = abrir(nome).get_size()
+        comeco = int(deslocamento) % largura
+        for p in range(comeco // PEDACO, (comeco + LARGURA - 1) // PEDACO + 1):
+            tela.blit(self.pedaco(nome, p % (largura // PEDACO)), (p * PEDACO - comeco, base - altura))
     def silhueta(self, nome, cor):
         chave = ("silhueta", nome)
         if chave not in self.tingidas:
@@ -103,10 +143,14 @@ class Cenario:
     # ------------------------------------------------------------ fundo
     def desenhar_fundo(self, tela, camera, hora):
         self.tempo += 1
+        self.renovou = False
         self.mudar_hora(hora)
         tela.blit(self.ceu, (0, 0))
         self.desenhar_astros(tela, camera)
-        if self.tem["centro"]:
+        if self.longe:
+            base = HORIZONTE if self.tem["agua"] else CHAO
+            self.desenhar_paisagem(tela, self.longe, base + 2, camera * 0.15)
+        elif self.tem["centro"]:
             base = HORIZONTE if self.tem["agua"] else CHAO - 60
             self.repetir(tela, self.silhueta("predios_longe", self.cores["longe"]),
                          base - 108, camera * 0.12)
@@ -115,10 +159,7 @@ class Cenario:
                              base - 68, camera * 0.22)
         if self.tem["agua"]:
             self.desenhar_agua(tela, HORIZONTE, CHAO, camera * 0.35)
-        fundo = "fundo_" + self.lugar
-        # a Arena acende sozinha: não escurece à noite
-        imagem = abrir(fundo) if self.lugar == "arena" else self.tingir(fundo)
-        self.repetir(tela, imagem, CHAO - 150 + 2, camera * 0.35)
+        self.desenhar_paisagem(tela, "fundo_" + self.lugar, CHAO + 2, camera * 0.35)
         if self.tem["trio"]:
             x = (self.tempo * 0.35 - camera * 0.35) % (LARGURA + 300) - 150
             quadro = cortar("trio", 112)[0][self.tempo // 6 % 8]
@@ -159,7 +200,7 @@ class Cenario:
                 pygame.draw.line(tela, clara if i % 2 else escura, (x, y), (x + int(4 + 3 * perto), y))
 
     def desenhar_postes(self, tela, camera):
-        poste = self.tingir("poste")
+        poste = self.tingir(self.poste)
         primeiro = int(camera // 176)
         for i in range(primeiro - 1, primeiro + 5):
             x = i * 176 + 60 - int(camera)
@@ -193,7 +234,7 @@ class Cenario:
         tela.fill(fundo, (0, CHAO, LARGURA, 22))
         self.desenhar_agua(tela, CHAO + 20, ALTURA, camera)
         nome = "piso_" + self.lugar
-        inteiro, ponta = self.tingir(nome, 16, 0), self.tingir(nome, 16, 1)
+        ponta = self.tingir(nome, 16, self.pisos)
         coluna = int(camera // BLOCO)
         for c in range(coluna, coluna + LARGURA // BLOCO + 2):
             if not mapa.tem_chao(c):
@@ -206,6 +247,6 @@ class Cenario:
             elif not mapa.tem_chao(c - 1):
                 tela.blit(pygame.transform.flip(ponta, True, False), (x, CHAO))
             else:
-                tela.blit(inteiro, (x, CHAO))
+                tela.blit(self.tingir(nome, 16, c % self.pisos), (x, CHAO))
             if self.tem["grade"] and c % 2 == 0 and mapa.tem_chao(c + 1):
                 tela.blit(self.tingir("grade"), (x, CHAO - 21))
