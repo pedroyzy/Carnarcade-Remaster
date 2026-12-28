@@ -353,7 +353,7 @@ class LutaFinal:
         self.desenhar_vida(tela)
         if self.chefe.estado == "entrada" or self.tempo < 150:
             escrever(tela, "Rei do Lixo", (LARGURA // 2, 76), 3, VERMELHO)
-            escrever(tela, "X ataca", (LARGURA // 2, 104), 1, BRANCO)
+            escrever(tela, "Botão vermelho ataca", (LARGURA // 2, 104), 1, BRANCO)
 
     def desenhar_vida(self, tela):
         escrever(tela, "Rei do Lixo", (LARGURA // 2, 246), 1, AMARELO)

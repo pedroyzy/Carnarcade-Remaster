@@ -1,89 +1,59 @@
-# 🎭 Carnarcade
+# 🎭 Carnarcade Remaster Mobile
 
-Jogo de plataforma em pixel art que se passa no carnaval do Recife, feito em Python com Pygame.
+A versão para celular Android do [Carnarcade Remaster](https://github.com/pedroyzy/Carnarcade-Remaster):
+um jogo de plataforma em pixel art, no carnaval do Recife. Recolha o lixo, junte as peças do Galo da
+Madrugada e enfrente o Rei do Lixo na Ponte Duarte Coelho.
 
-![A luta final contra o Rei do Lixo](previa/luta.gif)
+![Uma fase do jogo](previa/fase.gif)
 
-## 📖 A história
+*Imagem da versão de computador. No celular, os botões ficam por cima, nas laterais da tela.*
 
-O Rei do Lixo desmontou o Galo da Madrugada e espalhou as peças pelo Recife. Você tem até o amanhecer para atravessar a cidade, recolher o lixo e montar o Galo na ponte.
+## 🎮 Controles
 
-## 🎮 Como jogar
-
-| Tecla | O que faz |
+| Botão na tela | O que faz |
 |---|---|
-| Setas ou `A` e `D` | andar |
-| `Espaço`, `W` ou seta para cima | pular |
-| `X` | atacar, só na luta final |
-| `Esc` | pausar |
+| Setas azuis, à esquerda | andar |
+| Seta verde, à direita | pular |
+| Estrela vermelha, à direita | atacar, só na luta final |
+| Pausa, no canto | pausar |
+| Voltar do Android | pausar ou voltar ao menu |
 
-- **Recolha o lixo.** Cada lixo vale 100 pontos e baixa a poluição. O que fica para trás suja a cidade.
-- **Cuidado com a barra de poluição.** Se ela encher, você fica mais lento e a cidade perde a cor.
-- **Mantenha a rua limpa.** Os foliões começam a dançar e o lixo vale o dobro.
-- **Junte moedas** para comprar uma arma de carnaval antes da luta final.
-- **Pule em cima do capanga** e desvie da latinha, do folião com pressa e da mancha escorregadia.
+Dá para andar, pular e atacar ao mesmo tempo. Se chegar uma ligação, o jogo pausa sozinho.
 
-![A primeira fase, no Shopping Recife](previa/fase.gif)
+## 📱 Como instalar
 
-## 🗺️ As fases
+1. Abra a aba **Actions** deste repositório e entre na última execução de **Gerar APK** que deu certo.
+2. Em **Artifacts**, baixe `carnarcade-apk` (é preciso estar conectado ao GitHub) e abra o `.zip`.
+3. Passe o `.apk` para o celular e toque nele.
+4. O Android vai pedir permissão para instalar aplicativos de fora da loja.
 
-1. Shopping Recife
-2. Marco Zero
-3. Rua do Bom Jesus
-4. Fafire
-5. Arena Pernambuco
-6. Ponte Duarte Coelho, com a luta final
+Funciona a partir do Android 5.0.
 
-Cada uma das cinco primeiras fases dá uma peça do Galo. A última está com o Rei do Lixo.
+## 💻 Como testar no computador
 
-## 🎺 As armas
+O mouse faz o papel do dedo, e o teclado também funciona.
 
-| Arma | Preço | Como é |
-|---|---|---|
-| Lixo reciclável | grátis | voa em arco |
-| Serpentina | 15 moedas | rápida e vai longe |
-| Lança-confete | 30 moedas | três tiros, só de perto |
-| Trombone de frevo | 50 moedas | onda de som gigante |
+```
+pip install pygame==2.6.1
+python main.py
+```
 
-## 🚀 Como rodar
+Para rodar os testes, que jogam as seis fases e a luta final com toques simulados:
 
-Você precisa do [Python 3](https://www.python.org/downloads/). O jogo foi testado no Windows, com Python 3.13 e Pygame 2.6.1.
+```
+python testes/testar.py
+```
 
-1. Baixe o projeto em **Code > Download ZIP** e extraia a pasta.
-2. Abra o terminal dentro da pasta e instale o Pygame:
+## 🔧 Como o APK é feito
 
-   ```bash
-   pip install pygame
-   ```
+A cada mudança no código, o GitHub testa o jogo e gera o APK com o
+[Buildozer](https://github.com/kivy/buildozer). A receita está em `.github/workflows/apk.yml` e as
+configurações do aplicativo, em `buildozer.spec`.
 
-3. Rode o jogo:
-
-   ```bash
-   python main.py
-   ```
-
-## 📁 O que tem em cada arquivo
-
-| Arquivo | O que tem |
+| O que só existe nesta versão | Para que serve |
 |---|---|
-| `main.py` | abre a janela e troca de tela |
-| `player.py` | personagem do jogador |
-| `level.py` e `fases.py` | regras e mapas das fases |
-| `enemy.py` | capanga e obstáculos |
-| `chefe.py` e `armas.py` | Rei do Lixo, luta final e armas |
-| `item.py` e `galo.py` | lixos, moedas e peças do Galo |
-| `cenario.py` e `efeitos.py` | fundo, poeira, faíscas e confete |
-| `telas.py` e `ui.py` | menus, botões e painéis |
-| `config.py` | velocidade, pulo, vidas e pontos |
-| `assets/` | imagens e sons |
-| `ferramentas/` | programas que geram os desenhos e os sons |
+| `toque.py` | botões na tela e ajuste da largura para cada celular |
+| `android/` | ícone, tela de abertura e o programa que os desenha |
+| `testes/testar.py` | testes com toques simulados |
 
-Para mudar a dificuldade, altere o `config.py`. Para criar ou mudar um mapa, abra o `fases.py`: as fases são desenhadas com letras.
-
-## 👏 Créditos
-
-- **Ideia e direção:** Pedro Rocha
-- **Programação, desenhos e sons:** feitos com o Claude (IA)
-- **Rei do Lixo e capanga:** criados a partir de imagens do Pedro
-- **Lugares:** desenhados olhando fotos do Recife e da Arena Pernambuco
-- **Músicas:** originais, com pegada de frevo e maracatu
+O Pygame disponível para Android é o 2.1.0. Não use no código nada que tenha chegado depois dele.

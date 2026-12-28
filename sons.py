@@ -1,19 +1,19 @@
-"""Sons, músicas e opções do jogador (volume, tela cheia e personagem)."""
+"""Sons, músicas e opções do jogador (volume e personagem)."""
 import json
 import os
 
 import pygame
 
-from config import ASSETS, PASTA
+from config import ASSETS, PASTA_SALVOS
 
-ARQUIVO = os.path.join(PASTA, "opcoes.json")
+ARQUIVO = os.path.join(PASTA_SALVOS, "opcoes.json")
 EFEITOS = ["moeda", "lixo", "clique", "passo", "parte", "encaixe", "dano", "rato", "alerta",
            "derrota", "vitoria", "pulo", "pisada", "escorregar", "agua", "festa", "tiro",
            "acerto", "compra", "negado", "risada", "queda"]
 # As três versões da mesma música tocam juntas; só o volume de cada uma muda
 CLIMAS = ["normal", "festa", "suja"]
 
-opcoes = {"musica": 6, "efeitos": 8, "tela_cheia": False, "personagem": "feminino"}
+opcoes = {"musica": 6, "efeitos": 8, "personagem": "feminino"}
 
 _efeitos = {}
 _climas = {}
@@ -29,7 +29,6 @@ def carregar():
             salvas = json.load(arquivo)
         for nome in ("musica", "efeitos"):
             opcoes[nome] = max(0, min(10, int(salvas.get(nome, opcoes[nome]))))
-        opcoes["tela_cheia"] = bool(salvas.get("tela_cheia", False))
         if salvas.get("personagem") in ("feminino", "masculino"):
             opcoes["personagem"] = salvas["personagem"]
     except (OSError, ValueError, TypeError, AttributeError):

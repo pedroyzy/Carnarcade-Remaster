@@ -2,10 +2,10 @@
 import json
 import os
 
-from config import PASTA
+from config import PASTA_SALVOS
 from fases import FASES
 
-ARQUIVO = os.path.join(PASTA, "progresso.json")
+ARQUIVO = os.path.join(PASTA_SALVOS, "progresso.json")
 
 
 class Partida:

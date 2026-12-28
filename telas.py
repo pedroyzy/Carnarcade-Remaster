@@ -93,7 +93,7 @@ class Menu(Tela):
                   ("creditos", "Créditos"), ("sair", "Sair")]
         if self.partida.comecou:
             botoes.insert(0, ("continuar", "Continuar"))
-        self.botoes = ListaDeBotoes(botoes, (MEIO, 116 if len(botoes) < 6 else 108), espaco=5)
+        self.botoes = ListaDeBotoes(botoes, (MEIO, 116 if len(botoes) < 6 else 104))
 
     def entrar(self):
         super().entrar()
@@ -162,7 +162,7 @@ class Escolha(Tela):
                                 area.centerx - 8, area.bottom - 34, escala=2)
             escrever(tela, quem, (area.centerx, area.bottom - 14), 1,
                      AMARELO if marcado else BRANCO)
-        escrever(tela, "Setas escolhem. Enter confirma.", (MEIO, 240), 1)
+        escrever(tela, "Toque em quem vai jogar.", (MEIO, 240), 1)
 
 
 class Historia(Tela):
@@ -188,21 +188,20 @@ class Historia(Tela):
         for i, linha in enumerate(self.LINHAS):
             escrever(tela, linha[:max(0, letras)], (MEIO - 6, 52 + i * 15), 1, BRANCO)
             letras -= len(linha)
-        escrever(tela, "Enter para começar", (MEIO, 246), 1, AMARELO)
+        escrever(tela, "Toque para começar", (MEIO, 246), 1, AMARELO)
 
 
 class Opcoes(Tela):
-    LINHAS = [("musica", "Música"), ("efeitos", "Efeitos"), ("tela_cheia", "Tela cheia"),
-              ("menu", "Voltar")]
+    LINHAS = [("musica", "Música"), ("efeitos", "Efeitos"), ("menu", "Voltar")]
 
-    def __init__(self, partida, fundo, aplicar_tela):
+    def __init__(self, partida, fundo):
         super().__init__(partida)
-        self.fundo, self.aplicar_tela = fundo, aplicar_tela
-        self.lista = ListaDeBotoes(self.LINHAS, (MEIO, 92), largura=250, altura=26, espaco=8)
+        self.fundo = fundo
+        self.lista = ListaDeBotoes(self.LINHAS, (MEIO, 98), largura=330, altura=34, espaco=10)
 
     def quadrinhos(self, nome):
         area = self.lista.areas[nome]
-        return [pygame.Rect(area.x + 98 + i * 12, area.y + 7, 10, 12) for i in range(10)]
+        return [pygame.Rect(area.x + 98 + i * 22, area.y + 8, 19, 18) for i in range(10)]
 
     def tratar_evento(self, evento):
         nome = self.lista.marcado
@@ -213,12 +212,8 @@ class Opcoes(Tela):
         escolha = self.lista.tratar_evento(evento)
         if escolha in ("musica", "efeitos") and evento.type == pygame.MOUSEBUTTONDOWN:
             inicio = self.quadrinhos(escolha)[0].x
-            if evento.pos[0] > inicio - 12:
-                self.mudar(escolha, (evento.pos[0] - inicio) // 12 + 1)
-        elif escolha == "tela_cheia":
-            sons.opcoes["tela_cheia"] = not sons.opcoes["tela_cheia"]
-            self.aplicar_tela()
-            sons.salvar()
+            if evento.pos[0] > inicio - 22:
+                self.mudar(escolha, (evento.pos[0] - inicio) // 22 + 1)
         elif escolha == "menu":
             return "menu"
         return None
@@ -241,13 +236,9 @@ class Opcoes(Tela):
                 escrever(tela, rotulo, area.center, 1, cor)
                 continue
             escrever(tela, rotulo, (area.x + 12, area.centery), 1, cor, "esquerda")
-            if nome == "tela_cheia":
-                ligada = sons.opcoes[nome]
-                escrever(tela, "Ligada" if ligada else "Desligada", (area.x + 158, area.centery), 1, cor)
-            else:
-                for i, quadrado in enumerate(self.quadrinhos(nome)):
-                    pygame.draw.rect(tela, VERDE if i < sons.opcoes[nome] else CINZA, quadrado)
-        escrever(tela, "Setas mudam o volume", (MEIO, 246), 1)
+            for i, quadrado in enumerate(self.quadrinhos(nome)):
+                pygame.draw.rect(tela, VERDE if i < sons.opcoes[nome] else CINZA, quadrado)
+        escrever(tela, "Toque nos quadrinhos para mudar o volume", (MEIO, 246), 1)
 
 
 class Ajuda(Tela):
@@ -262,8 +253,8 @@ class Ajuda(Tela):
         self.fundo.desenhar(tela, 185)
         escrever(tela, "Como jogar", (MEIO, 24), 2, AMARELO)
         for i, (tecla, frase) in enumerate((
-                ("Setas ou A e D", "andar"), ("Espaço ou seta para cima", "pular"),
-                ("X", "atacar, na luta final"), ("Esc", "pausar"))):
+                ("Botões azuis", "andar"), ("Botão verde", "pular"),
+                ("Botão vermelho", "atacar, na luta final"), ("Botão do canto", "pausar"))):
             escrever(tela, tecla, (MEIO - 10, 50 + i * 14), 1, (86, 220, 226), "direita")
             escrever(tela, frase, (MEIO + 10, 50 + i * 14), 1, BRANCO, "esquerda")
         coisas = [("garrafa", "Recolha os quatro tipos de lixo."),
@@ -277,7 +268,7 @@ class Ajuda(Tela):
             desenho = cortar(imagem, largura)[0][self.tempo // 8 % len(cortar(imagem, largura)[0])] if largura else abrir(imagem)
             tela.blit(desenho, desenho.get_rect(center=(84, y)))
             escrever(tela, frase, (118, y), 1, BRANCO, "esquerda")
-        escrever(tela, "Enter para voltar", (MEIO, 254), 1, AMARELO)
+        escrever(tela, "Toque para voltar", (MEIO, 254), 1, AMARELO)
 
 
 class Creditos(Ajuda):
@@ -290,18 +281,22 @@ class Creditos(Ajuda):
         escrever(tela, "Créditos", (MEIO, 30), 3, AMARELO)
         for i, linha in enumerate(self.LINHAS):
             escrever(tela, linha, (MEIO, 72 + i * 15), 1, BRANCO)
-        escrever(tela, "Enter para voltar", (MEIO, 250), 1, AMARELO)
+        escrever(tela, "Toque para voltar", (MEIO, 250), 1, AMARELO)
 
 
 # ---------------------------------------------------------------- partida
 class ComPausa(Tela):
-    """Parte igual da fase e da luta: a pausa."""
+    """Parte igual da fase e da luta: a pausa e os botões na tela."""
+
+    def __init__(self, partida, controles):
+        super().__init__(partida)
+        self.controles = controles
 
     def entrar(self):
         super().entrar()
         self.pausado = False
         self.botoes = ListaDeBotoes([("voltar", "Continuar"), ("menu", "Sair para o menu")],
-                                    (MEIO, 130))
+                                    (MEIO, 134), largura=180, altura=34, espaco=10)
 
     def pausar(self, ligar):
         self.pausado = ligar
@@ -340,7 +335,7 @@ class Jogo(ComPausa):
         if self.pausado:
             return None
         super().atualizar()
-        self.fase.atualizar()
+        self.fase.atualizar(self.controles.teclas())
         if self.fase.jogador.vidas <= 0:
             return "derrota"
         if self.fase.terminou:
@@ -435,7 +430,7 @@ class Resultado(Tela):
             nome = galo.NOMES[galo.PECAS[self.pecas - 1]]
             escrever(tela, "Você ganhou " + nome + "!", (MEIO, 48), 1, BRANCO)
         self.efeitos.desenhar(tela)
-        escrever(tela, "Enter para continuar", (MEIO, 254), 1, AMARELO)
+        escrever(tela, "Toque para continuar", (MEIO, 254), 1, AMARELO)
 
 
 class Loja(Tela):
@@ -462,10 +457,11 @@ class Loja(Tela):
                 return self.escolher()
         elif evento.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
             for nome, area in self.areas.items():
-                if area.collidepoint(evento.pos):
-                    self.marcada = nome
-                    if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
+                if area.collidepoint(evento.pos) and evento.type == pygame.MOUSEBUTTONDOWN:
+                    if nome == self.marcada and self.tempo > 15:
                         return self.escolher()
+                    self.marcada = nome         # o primeiro toque só marca, para não comprar sem querer
+                    sons.tocar("passo")
         return None
 
     def escolher(self):
@@ -516,7 +512,7 @@ class Loja(Tela):
             escrever(tela, self.recado, (MEIO, 212), 1, VERMELHO)
         else:
             escrever(tela, ARMAS[self.marcada]["frase"], (MEIO, 212), 1, BRANCO)
-        escrever(tela, "Setas escolhem. Enter vai para a luta.", (MEIO, 244), 1, AMARELO)
+        escrever(tela, "Toque de novo na arma marcada para ir à luta.", (MEIO, 244), 1, AMARELO)
 
 
 class Luta(ComPausa):
@@ -533,7 +529,7 @@ class Luta(ComPausa):
         if self.pausado:
             return None
         super().atualizar()
-        self.luta.atualizar()
+        self.luta.atualizar(self.controles.teclas())
         if self.luta.jogador.vidas <= 0 and not self.luta.fim:
             return "derrota"
         if self.luta.terminou:
@@ -554,7 +550,8 @@ class Derrota(Tela):
     def __init__(self, partida, fundo):
         super().__init__(partida)
         self.fundo = fundo
-        self.botoes = ListaDeBotoes([("tentar", "Tentar de novo"), ("menu", "Menu")], (MEIO, 176))
+        self.botoes = ListaDeBotoes([("tentar", "Tentar de novo"), ("menu", "Menu")], (MEIO, 170),
+                                    largura=180, altura=28, espaco=8)
 
     def entrar(self):
         super().entrar()
@@ -627,4 +624,4 @@ class Final(Tela):
             if self.novo_recorde:
                 escrever(tela, "Novo recorde!", (420, 46), 1, VERDE)
         if self.tempo > 260:
-            escrever(tela, "Enter para o menu", (MEIO, 256), 1, BRANCO)
+            escrever(tela, "Toque para o menu", (MEIO, 256), 1, BRANCO)

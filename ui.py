@@ -70,9 +70,9 @@ def caixa(tela, area, cor=ROXO, borda=AMARELO):
 
 
 class ListaDeBotoes:
-    """Botões em coluna, para usar com teclado ou mouse."""
+    """Botões em coluna, para tocar com o dedo."""
 
-    def __init__(self, textos, centro, largura=130, altura=20, espaco=6):
+    def __init__(self, textos, centro, largura=150, altura=22, espaco=5):
         self.textos = dict(textos)          # nome interno: o que aparece escrito
         self.areas = {}
         for i, nome in enumerate(self.textos):
@@ -96,7 +96,7 @@ class ListaDeBotoes:
                     self.marcado = nome
         elif evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
             for nome, area in self.areas.items():
-                if area.collidepoint(evento.pos):
+                if area.inflate(20, 4).collidepoint(evento.pos):      # folga para o dedo
                     self.marcado = nome
                     return nome
         return None

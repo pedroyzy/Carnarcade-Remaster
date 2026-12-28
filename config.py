@@ -3,6 +3,9 @@ import os
 
 PASTA = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(PASTA, "assets")
+# No Android, a pasta do jogo é trocada a cada atualização: o progresso fica fora dela
+NO_ANDROID = "ANDROID_ARGUMENT" in os.environ
+PASTA_SALVOS = os.environ.get("ANDROID_PRIVATE", PASTA)
 
 # O jogo é desenhado pequeno e a janela amplia sem borrar: cara de 8 bits
 LARGURA, ALTURA = 480, 270

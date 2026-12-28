@@ -98,6 +98,26 @@ class FoliaoParado:
         tela.blit(quadro, (self.x - 16 - int(camera), CHAO - 39))
 
 
+def criar_paletas():
+    """As 256 cores que cabem em 8 bits e o cinza de cada uma."""
+    cores = [((i >> 5) * 255 // 7, (i >> 2 & 7) * 255 // 7, (i & 3) * 255 // 3) for i in range(256)]
+    return cores, [(int(r * .3 + g * .59 + b * .11),) * 3 for r, g, b in cores]
+
+
+CORES, CINZAS = criar_paletas()
+
+
+def em_cinza(tela):
+    """Tira a cor da imagem. O Pygame do Android é antigo e não tem o grayscale pronto."""
+    if hasattr(pygame.transform, "grayscale"):
+        return pygame.transform.grayscale(tela)
+    pequena = pygame.Surface(tela.get_size(), 0, 8)
+    pequena.set_palette(CORES)
+    pequena.blit(tela, (0, 0))
+    pequena.set_palette(CINZAS)
+    return pequena.convert(tela)
+
+
 class Fase:
     def __init__(self, numero, partida):
         dados = FASES[numero]
@@ -280,7 +300,7 @@ class Fase:
         alvo = 0.85 if self.cheio else max(0, (self.poluicao - 45) / 100)
         self.desbotado += (alvo - self.desbotado) * 0.05
         if self.desbotado > 0.02:
-            cinza = pygame.transform.grayscale(tela)
+            cinza = em_cinza(tela)
             cinza.set_alpha(int(255 * self.desbotado))
             tela.blit(cinza, (0, 0))
 

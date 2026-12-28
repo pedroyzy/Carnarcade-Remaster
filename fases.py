@@ -15,7 +15,7 @@ A última linha de cada trecho é o chão: "G" é piso e "_" é buraco.
 
 FASES = [
     {"nome": "Shopping Recife", "hora": "Fim de tarde", "lugar": "shopping", "ceu": (0.0, 0.4),
-     "dicas": [(60, "Setas para andar"), (330, "Espaço para pular"), (700, "Pegue o lixo e guarde as moedas")],
+     "dicas": [(60, "Botões azuis para andar"), (330, "Botão verde para pular"), (700, "Pegue o lixo e guarde as moedas")],
      "mapa": [
          ["",
           "",

@@ -14,3 +14,7 @@ CLAUDE.md
 __pycache__/
 *.pyc
 .venv/
+
+# Arquivos do Buildozer
+.buildozer/
+bin/
