@@ -11,7 +11,7 @@ from enemy import Capanga, Foliao, Latinha, Mancha, aviso
 from fases import FASES
 from fonte import escrever
 from galo import PECAS
-from imagens import abrir, cortar
+from imagens import abrir, cortar, existe
 from item import TIPOS, Barraca, Lixo, Moeda, PecaDoGalo
 from player import Jogador
 
@@ -106,7 +106,8 @@ class Fase:
         self.dicas = dados["dicas"]
         self.mapa = Mapa(dados["mapa"])
         self.cenario = Cenario(dados["lugar"], self.mapa.largura)
-        self.enfeite = "enfeite_" + dados["lugar"]
+        nome = "enfeite_" + dados["lugar"]      # o lugar pode ter mais de um: _2, _3...
+        self.tipos_de_enfeite = [nome] + [nome + f"_{i}" for i in range(2, 6) if existe(nome + f"_{i}")]
         self.jogador = Jogador(40, CHAO)
         self.efeitos = Efeitos()
         self.pontos = partida.pontos
@@ -146,6 +147,23 @@ class Fase:
                 ultima = self.numero == len(FASES) - 1
                 self.saida = Barraca(x, pes) if ultima else PecaDoGalo(PECAS[self.numero], x, pes)
         self.total_lixos = len(self.lixos)
+        self.enfeites = [self.arrumar_enfeite(i, x) for i, x in enumerate(self.enfeites)]
+
+    def imagem_do_enfeite(self, i):
+        return self.tipos_de_enfeite[i % len(self.tipos_de_enfeite)]
+
+    def arrumar_enfeite(self, i, x):
+        """Afasta o enfeite da beira dos buracos e, se der, de quem assiste."""
+        meia = abrir(self.imagem_do_enfeite(i)).get_width() // 2
+        firmes = []
+        for passo in range(0, 200, 4):
+            for novo in (x - passo, x + passo):
+                colunas = range((novo - meia) // BLOCO, (novo + meia) // BLOCO + 1)
+                if all(0 <= c < self.mapa.colunas and self.mapa.tem_chao(c) for c in colunas):
+                    if all(abs(f.x - novo) > meia + 10 for f in self.folioes):
+                        return novo
+                    firmes.append(novo)
+        return firmes[0] if firmes else x
 
     # ------------------------------------------------------------ regras
     def atualizar(self, teclas=None):
@@ -255,8 +273,8 @@ class Fase:
         hora = self.ceu[0] + (self.ceu[1] - self.ceu[0]) * avanco
         self.cenario.desenhar_fundo(tela, camera, hora)
         self.cenario.desenhar_chao(tela, camera, self.mapa)
-        for x in self.enfeites:
-            imagem = self.cenario.tingir(self.enfeite)
+        for i, x in enumerate(self.enfeites):
+            imagem = self.cenario.tingir(self.imagem_do_enfeite(i))
             tela.blit(imagem, (x - imagem.get_width() // 2 - camera, CHAO + 1 - imagem.get_height()))
         humor = "triste" if self.poluicao > 70 else "festa" if self.festa else "normal"
         for foliao in self.folioes:
