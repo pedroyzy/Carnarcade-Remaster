@@ -7,13 +7,14 @@ from config import (ALTURA, BLOCO, CHAO, FESTA_ABAIXO_DE, FESTA_COLETA_MINIMA, L
                     LIMPA_COLETAR, LINHAS, POLUICAO_INICIAL, PONTOS_LIXO, SAIR_DO_CHEIO,
                     SUJA_IGNORAR, AMARELO, BRANCO, VERDE)
 from efeitos import Efeitos
-from enemy import Capanga, Foliao, Latinha, Mancha, aviso
+from enemy import Capanga, Latinha, Mancha, Professor, aviso
 from fases import FASES
 from fonte import escrever
 from galo import PECAS
 from imagens import abrir, cortar, existe
 from item import TIPOS, Barraca, Lixo, Moeda, PecaDoGalo
 from player import Jogador
+from sombrinha import Sombrinha
 
 FANTASIAS = ["palhaco", "caboclo", "ursa", "pirata", "bailarina"]
 
@@ -129,6 +130,7 @@ class Fase:
         nome = "enfeite_" + dados["lugar"]      # o lugar pode ter mais de um: _2, _3...
         self.tipos_de_enfeite = [nome] + [nome + f"_{i}" for i in range(2, 6) if existe(nome + f"_{i}")]
         self.jogador = Jogador(40, CHAO)
+        self.sombrinha = Sombrinha()
         self.efeitos = Efeitos()
         self.pontos = partida.pontos
         self.moedas_ganhas = partida.moedas
@@ -146,7 +148,7 @@ class Fase:
     def colocar_objetos(self):
         self.lixos, self.moedas, self.inimigos = [], [], []
         self.folioes, self.enfeites, self.gatilhos = [], [], []
-        for coluna, linha, letra in self.mapa.letras("glcformnMLFE"):
+        for coluna, linha, letra in self.mapa.letras("glcformnMLPE"):
             x = coluna * BLOCO + BLOCO // 2
             pes = CHAO - (LINHAS - 1 - linha) * BLOCO
             if letra in TIPOS:
@@ -157,8 +159,10 @@ class Fase:
                 self.inimigos.append(Capanga(x, pes))
             elif letra == "m":
                 self.inimigos.append(Mancha(x, pes))
-            elif letra in "LF":
-                self.gatilhos.append((x, Latinha if letra == "L" else Foliao))
+            elif letra == "L":
+                self.gatilhos.append((x, Latinha))
+            elif letra == "P":
+                self.inimigos.append(Professor(x, pes))
             elif letra == "n":
                 self.folioes.append(FoliaoParado(x, FANTASIAS[len(self.folioes) % 5]))
             elif letra == "M":
@@ -198,6 +202,7 @@ class Fase:
         if jogador.y > ALTURA + 10:
             self.cair()
         self.soltar_corredores()
+        self.usar_sombrinha()
         self.atualizar_inimigos()
         self.recolher()
         self.mover_camera()
@@ -213,7 +218,7 @@ class Fase:
         self.jogador.voltar_ao_seguro()
 
     def soltar_corredores(self):
-        """Quando o jogador chega na marca, a latinha ou o folião entra pela direita."""
+        """Quando o jogador chega na marca, a latinha entra pela direita."""
         for gatilho in self.gatilhos[:]:
             x, classe = gatilho
             if self.jogador.meio > x - 40:
@@ -223,6 +228,21 @@ class Fase:
                     entrada += BLOCO
                 self.inimigos.append(classe(entrada, CHAO))
                 sons.tocar("alerta")
+
+    def usar_sombrinha(self):
+        self.sombrinha.atualizar(self.jogador, self.mapa)
+        for ataque in self.sombrinha.ataques(self.jogador):
+            for inimigo in self.inimigos:
+                pontos = inimigo.apanhar() if ataque.area.colliderect(inimigo.area) else None
+                if pontos is None:          # não encostou, ou não dá para acertar agora
+                    continue
+                self.efeitos.estouro(inimigo.area.center)
+                sons.tocar("acerto")
+                if pontos:
+                    self.ganhar(pontos, inimigo.area.center)
+                if ataque.some_ao_acertar:
+                    ataque.vivo = False
+                    break
 
     def atualizar_inimigos(self):
         for inimigo in self.inimigos:
@@ -234,6 +254,8 @@ class Fase:
                 pontos = inimigo.encostar(self.jogador)
                 if pontos:
                     self.ganhar(pontos, inimigo.area.center)
+        for professor in [i for i in self.inimigos if isinstance(i, Professor) and i.prova]:
+            self.inimigos.append(professor.entregar_prova())
         self.inimigos = [i for i in self.inimigos if i.vivo]
 
     def recolher(self):
@@ -308,6 +330,8 @@ class Fase:
             if -60 < coisa.area.x - camera < LARGURA + 60:
                 coisa.desenhar(tela, camera)
         self.jogador.desenhar(tela, camera)
+        for sombrinha in self.sombrinha.voando:
+            sombrinha.desenhar(tela, camera)
         self.efeitos.desenhar(tela, camera)
         self.avisar_corredores(tela, camera)
         if self.festa:
@@ -324,7 +348,7 @@ class Fase:
 
     def avisar_corredores(self, tela, camera):
         for inimigo in self.inimigos:
-            if isinstance(inimigo, (Latinha, Foliao)) and inimigo.area.left > camera + LARGURA:
+            if isinstance(inimigo, Latinha) and inimigo.area.left > camera + LARGURA:
                 if self.tempo // 6 % 2:
                     aviso(tela, LARGURA - 14, inimigo.area.centery - 6)
 

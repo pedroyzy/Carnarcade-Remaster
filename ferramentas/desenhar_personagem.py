@@ -5,6 +5,7 @@ blusa amarela e saia listrada. O masculino tem cabelo curto, regata amarela
 estampada, bermuda listrada e tornozeleiras. Os dois usam as mesmas poses.
 Cada animacao vira uma tira em assets/personagens/feminino/ ou masculino/,
 com quadros de 64 x 64 lado a lado.
+A sombrinha arremessada, que gira sozinha, vai para assets/sprites/sombrinha.png.
 Uso:  python ferramentas/desenhar_personagem.py
 """
 import math
@@ -282,7 +283,7 @@ def rosto(img, vista, x, y, olhos, lagrima=0):
 # do corpo e do chao: (-3, 0) e um pe no chao, 3 pontos a esquerda.
 POSE = dict(x=0, y=0, pe1x=-3, pe1y=0, pe2x=2, pe2y=0, joelho1=0, joelho2=0,
             mao1x=-8, mao1y=-10, mao2x=8, mao2y=-14, angulo=12, giro=0,
-            orelha=0, saia=0, cabeca=0, tronco=0, lagrima=0, vira=0)
+            orelha=0, saia=0, cabeca=0, tronco=0, lagrima=0, vira=0, sem=0)      # sem = 1: de mão vazia
 
 
 def desenhar_bermuda(corpo, vista, cx, base, p):
@@ -369,7 +370,7 @@ def desenhar(quem, vista, olhos="aberto", **mudancas):
 
     livre, _ = braco("1", -1)
     segura, mao = braco("2", 1)
-    guarda = sombrinha((mao[0] + 1, mao[1]), p["angulo"], p["giro"])
+    guarda = sombrinha((mao[0] + 1, mao[1]), p["angulo"], p["giro"]) if not p["sem"] else novo()
 
     # cabeca e orelhas
     cabeca = novo()
@@ -494,6 +495,38 @@ def pousar(quem):
                  angulo=14, giro=4.5, orelha=2, saia=-1)]
 
 
+def bater(quem):
+    """Arma a sombrinha atrás da cabeça e desce com ela na frente, dando um passo."""
+    poses = [(-2, -25, -62, -1, (-4, 3)), (4, -28, -18, 0, (-4, 4)), (11, -23, 38, 2, (-6, 6)),
+             (13, -16, 84, 3, (-7, 7)), (12, -12, 108, 3, (-7, 7)), (10, -13, 62, 1, (-5, 5))]
+    return [desenhar(quem, "lado", y=1 if i in (3, 4) else 0, tronco=tronco, pe1x=pe[0], pe2x=pe[1],
+                     mao1x=(-3, -4, -7, -8, -8, -6)[i], mao1y=-13, mao2x=x, mao2y=y, angulo=angulo, giro=i / 2,
+                     orelha=(2, 1, -4, -5, -2, 1)[i], saia=(1, 0, -2, -2, -1, 0)[i])
+            for i, (x, y, angulo, tronco, pe) in enumerate(poses)]
+
+
+def jogar(quem):
+    """Leva a sombrinha para trás e solta; a mão segue vazia para a frente."""
+    return [
+        desenhar(quem, "lado", tronco=-1, pe1x=-5, pe2x=4, mao1x=6, mao1y=-15, mao2x=-6, mao2y=-22, angulo=-50,
+                 orelha=2),
+        desenhar(quem, "lado", tronco=2, pe1x=-6, pe2x=6, mao1x=-5, mao1y=-14, mao2x=10, mao2y=-22, sem=1,
+                 orelha=-4, saia=-2),
+        desenhar(quem, "lado", tronco=3, y=1, pe1x=-7, pe2x=7, mao1x=-8, mao1y=-13, mao2x=12, mao2y=-17, sem=1,
+                 orelha=-5, saia=-2),
+        desenhar(quem, "lado", tronco=1, pe1x=-5, pe2x=5, mao1x=-7, mao1y=-12, mao2x=9, mao2y=-14, sem=1, orelha=1)]
+
+
+def arremessada():
+    """A sombrinha sozinha, dando uma volta inteira em oito quadros de 32 x 32."""
+    quadros = []
+    for i in range(8):
+        rad = math.radians(45 * i)
+        mao = (32 - 7 * math.sin(rad), 32 + 7 * math.cos(rad))      # o meio dela fica no centro
+        quadros.append(sombrinha(mao, 45 * i, i / 2).subsurface((16, 16, 32, 32)))
+    return quadros
+
+
 def dano(quem):
     """O tranco joga a cabeça para trás; depois o corpo treme e a sombrinha gira solta."""
     quadros = []
@@ -528,13 +561,18 @@ def main():
         os.makedirs(pasta, exist_ok=True)
         animacoes = {"parado": parado(quem), "andar": andar(quem, "lado"),
                      "pular": pular(quem), "pousar": pousar(quem), "danca": danca(quem),
-                     "dano": dano(quem), "triste": triste(quem)}
+                     "dano": dano(quem), "triste": triste(quem), "bater": bater(quem),
+                     "jogar": jogar(quem)}
         for nome, quadros in animacoes.items():
             tira = pygame.Surface((LADO * len(quadros), LADO), pygame.SRCALPHA)
             for i, quadro in enumerate(quadros):
                 tira.blit(quadro, (i * LADO, 0))
             pygame.image.save(tira, os.path.join(pasta, nome + ".png"))
         print(quem, "pronto")
+    tira = pygame.Surface((32 * 8, 32), pygame.SRCALPHA)
+    for i, quadro in enumerate(arremessada()):
+        tira.blit(quadro, (i * 32, 0))
+    pygame.image.save(tira, os.path.join(PASTA, "..", "sprites", "sombrinha.png"))
 
 
 if __name__ == "__main__":

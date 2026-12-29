@@ -1,8 +1,8 @@
-"""Inimigo (o capanga do Rei do Lixo) e obstáculos (mancha, latinha e folião correndo)."""
+"""Inimigo (o capanga do Rei do Lixo) e obstáculos (mancha, latinha e o professor que joga provas)."""
 import pygame
 
 import sons
-from config import PONTOS_PISAR_CAPANGA
+from config import PONTOS_PISAR_CAPANGA, PONTOS_REBATER
 from corpo import Corpo
 from imagens import cortar
 
@@ -66,6 +66,13 @@ class Capanga(Corpo):
             self.fuga = 90
         return 0
 
+    def apanhar(self):
+        """Levou uma sombrinhada: foge. Devolve os pontos, ou None se já estava fugindo."""
+        if self.fuga:
+            return None
+        self.fuga, self.pisado = 150, 10
+        return PONTOS_PISAR_CAPANGA
+
     def desenhar(self, tela, camera):
         if self.pisado:
             nome, ritmo = "capanga_pisado", 4
@@ -114,6 +121,9 @@ class Mancha:
             jogador.escorregando = True
         return 0
 
+    def apanhar(self):
+        return None
+
     def desenhar(self, tela, camera):
         self.contador += 1
         quadros, _ = cortar("mancha", 48)
@@ -121,7 +131,7 @@ class Mancha:
 
 
 class Corredor(Corpo):
-    """Base de quem vem da direita, em linha reta: latinha e folião."""
+    """Base de quem vem da direita, em linha reta, como a latinha."""
     velocidade = 2.0
     tira, largura_quadro, ritmo, pe_do_quadro = "", 0, 4, 0
 
@@ -142,6 +152,10 @@ class Corredor(Corpo):
             jogador.levar_dano(self.meio)
         return 0
 
+    def apanhar(self):
+        self.vivo = False
+        return PONTOS_REBATER
+
     def desenhar(self, tela, camera):
         quadros, _ = cortar(self.tira, self.largura_quadro)
         imagem = quadros[self.contador // self.ritmo % len(quadros)]
@@ -157,15 +171,120 @@ class Latinha(Corredor):
         super().__init__(x, chao, 10, 10)
 
 
-class Foliao(Corredor):
-    velocidade = 1.5
-    tira, largura_quadro, ritmo, pe_do_quadro = "corredor", 32, 4, 38
+class Professor(Corpo):
+    """Fica parado corrigindo provas; quando o jogador chega perto, joga uma nele."""
+    ALCANCE, PERTO_DEMAIS = 215, 60
+    ESPERA = 75                 # descanso entre uma prova e outra
+    SUSTO = 240                 # sem jogar nada, depois de uma sombrinhada
+    RITMO = 6                   # voltas do jogo que cada quadro dura
+    SOLTAR_PROVA, FIM = 4 * RITMO, 8 * RITMO
 
     def __init__(self, x, chao):
-        super().__init__(x, chao, 12, 27)
+        super().__init__(x, chao, 14, 28)
+        self.vivo = True
+        self.contador = 0
+        self.espera = 20
+        self.jogada = 0         # em que ponto do arremesso está; 0 é corrigindo
+        self.para_esquerda = True
+        self.prova = None       # a prova que acabou de sair da mão; a fase recolhe
 
     def atualizar(self, mapa, jogador):
-        # pula os buracos, para não cair no rio
-        if self.no_chao and not self.chao_a_frente(mapa, -14):
-            self.vy = -5.2
-        super().atualizar(mapa, jogador)
+        self.contador += 1
+        self.mover(mapa)
+        distancia = self.meio - jogador.meio
+        if self.jogada:
+            self.jogada += 1
+            if self.jogada == self.SOLTAR_PROVA:
+                self.prova = Prova(self.meio - 16, self.pes)
+                sons.tocar("tiro")
+            elif self.jogada >= self.FIM:
+                self.jogada, self.espera = 0, self.ESPERA
+            return
+        self.para_esquerda = distancia > 0
+        self.espera = max(0, self.espera - 1)
+        # só joga de frente e com distância para dar tempo de pular
+        if not self.espera and self.PERTO_DEMAIS < distancia < self.ALCANCE:
+            self.jogada = 1
+
+    def entregar_prova(self):
+        prova, self.prova = self.prova, None
+        return prova
+
+    def encostar(self, jogador):
+        return 0                # ele não machuca, só a prova
+
+    def apanhar(self):
+        """Não se machuca nem dá pontos: só leva um susto e para de jogar por um tempo."""
+        if self.espera > self.ESPERA:
+            return None
+        self.jogada, self.espera = 0, self.SUSTO
+        return 0
+
+    def desenhar(self, tela, camera):
+        normais, espelhados = cortar("professor", 48)
+        quadros = normais if self.para_esquerda else espelhados
+        quadro = 8 + self.jogada // self.RITMO if self.jogada else self.contador // 9 % 8
+        x = round(self.meio - camera)
+        tela.blit(quadros[quadro], (x - 24, round(self.pes) - 38))
+        if 0 < self.jogada < self.SOLTAR_PROVA:
+            aviso(tela, x - 1, round(self.pes) - 52)
+
+
+class Prova:
+    """Sai da mão do professor, desce até a altura do peito e vai em linha reta."""
+    VELOCIDADE, ALTURA_DO_VOO, VOO, NO_CHAO = 2.5, 13, 110, 50
+
+    def __init__(self, x, chao):
+        self.x, self.y, self.chao = x, chao - 22, chao
+        self.contador = 0
+        self.caida = 0          # tempo que já passou no chão, sem machucar
+        self.vivo = True
+
+    @property
+    def area(self):
+        return pygame.Rect(round(self.x) - 6, round(self.y) - 4, 12, 8)
+
+    @property
+    def meio(self):
+        return self.x
+
+    @property
+    def pes(self):
+        return self.y + 4
+
+    def atualizar(self, mapa, jogador):
+        self.contador += 1
+        if self.caida:
+            self.caida += 1
+            self.vivo = self.caida < self.NO_CHAO
+        elif self.contador < self.VOO:
+            self.x -= self.VELOCIDADE
+            self.y += (self.chao - self.ALTURA_DO_VOO - self.y) * 0.08
+            if any(b.solido and self.area.colliderect(b.area) for b in mapa.blocos_perto(self.area)):
+                self.x += self.VELOCIDADE
+                self.contador = self.VOO        # bateu na caixa: cai ali mesmo
+        else:                                   # perdeu a força e cai planando
+            self.x -= 0.5 if self.contador < self.VOO + 30 else 0
+            self.y += 0.8
+            if self.y >= self.chao - 3 and mapa.tem_apoio(self.x, self.chao, 4):
+                self.y, self.caida = self.chao - 3, 1
+            self.vivo = self.y < 300
+
+    def encostar(self, jogador):
+        if self.contador < self.VOO and self.area.colliderect(jogador.area):
+            if jogador.levar_dano(self.x):
+                self.vivo = False
+        return 0
+
+    def apanhar(self):
+        if self.contador >= self.VOO:
+            return None
+        self.vivo = False
+        return PONTOS_REBATER
+
+    def desenhar(self, tela, camera):
+        if self.caida > self.NO_CHAO - 20 and self.caida // 3 % 2:
+            return                              # pisca antes de sumir
+        quadros, _ = cortar("prova", 20)
+        quadro = 2 if self.caida else self.contador // 4 % len(quadros)
+        tela.blit(quadros[quadro], (round(self.x - camera) - 10, round(self.y) - 9))

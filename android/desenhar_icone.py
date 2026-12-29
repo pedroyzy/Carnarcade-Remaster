@@ -43,7 +43,7 @@ def abertura():
     return imagem
 
 
+# O ícone do aplicativo agora é a capa com o Galo; icone() é o antigo e não é mais gravado
 if __name__ == "__main__":
     pygame.display.set_mode((1, 1))
-    pygame.image.save(icone(), os.path.join(AQUI, "icone.png"))
     pygame.image.save(abertura(), os.path.join(AQUI, "abertura.png"))

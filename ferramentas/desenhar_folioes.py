@@ -1,9 +1,9 @@
-"""Desenha os foliões que assistem e o folião que vem correndo.
+"""Desenha os foliões que assistem.
 
 Cada fantasia tem o seu jeito: o palhaço faz malabarismo, o caboclo de lança sacode as fitas,
 a la ursa balança, o pirata levanta a espada e a bailarina gira na ponta do pé.
 Sai em assets/sprites/<fantasia>.png, com quadros de 32 x 40 e os pés na linha 38:
-    0 a 3 parado, 4 a 11 festa, 12 a 15 triste.      O corredor tem 8 quadros de corrida.
+    0 a 3 parado, 4 a 11 festa, 12 a 15 triste.
 Uso:  python ferramentas/desenhar_folioes.py
 """
 import math
@@ -20,7 +20,6 @@ ROUPAS = {
     "ursa": ("M", "m", "M", "M", "M", "m", "m"),
     "pirata": ("S", "s", "WR", "W", "D", "d", "m"),
     "bailarina": ("s", "M", "P", "s", "s", "M", "P"),
-    "corredor": ("S", "s", "GW", "G", "R", "r", "W"),
 }
 
 
@@ -91,11 +90,6 @@ def cabeca_de(q, tipo, x, y, balanco, i):
         pygame.draw.circle(q, CORES["m"], (x + 4 + b * .5, y - 3), 3)
         ponto(q, x + 1, y, "Y", 7)
         ponto(q, x + 7, y - 1, "P", 2, 2)
-    else:
-        for n in range(6):                  # cabelo verde espetado, jogado para trás
-            linha(q, "G", (x - 1 + n * 2, y + 1), (x + n * 2 + b, y - 5 + abs(n - 2)), 2)
-        ponto(q, x - 1, y + 1, "R", 10)
-        ponto(q, x + 10 + b, y + 2, "R", 2)
 
 
 def rosto(q, tipo, x, y, cara, lado=0):
@@ -272,25 +266,9 @@ def triste(tipo):
     return quadros
 
 
-CORRIDA = [(-8, -1), (-3, 0), (2, 0), (7, 0), (9, -4), (6, -7), (0, -7), (-6, -4)]
-
-
-def corredor():
-    """Correndo para a esquerda, de braços abanando e cabelo no vento."""
-    quadros = []
-    for i in range(8):
-        f = 2 * math.pi * i / 8
-        quadros.append(foliao("corredor", x=0, y=(-1, 0, -2, -3)[i % 4], cabeca=(-2, 0), lado=-1,
-                              pes=(CORRIDA[i], CORRIDA[(i + 4) % 8]), cara="feliz", balanco=2 + (i % 4 == 1), i=i,
-                              maos=((-6 + 6 * math.cos(f), -16 - 3 * abs(math.cos(f))),
-                                    (3 - 7 * math.cos(f), -15 - 3 * abs(math.cos(f))))))
-    return quadros
-
-
 def main():
     for tipo in ("palhaco", "caboclo", "ursa", "pirata", "bailarina"):
         salvar(tipo, parado(tipo) + festa(tipo) + triste(tipo))
-    salvar("corredor", corredor())
     print("Foliões prontos em assets/sprites/")
 
 

@@ -19,7 +19,8 @@ import pygame
 # O Pygame do Android é o 2.1.0: some com o que ele não tem, para o teste reclamar
 for nome in [n for n in dir(pygame) if n.startswith("APP_")]:
     delattr(pygame, nome)
-del pygame.transform.grayscale
+if hasattr(pygame.transform, "grayscale"):
+    del pygame.transform.grayscale
 
 import config
 import main
@@ -109,6 +110,26 @@ def testar_toques():
     assert jogo.tela.pausado
     jogo.voltar()
     assert not jogo.tela.pausado
+
+
+def testar_sombrinha():
+    """Os botões vermelho e roxo: bater, arremessar e esperar o descanso."""
+    jogo.partida.nova()
+    jogo.trocar_tela("jogo")
+    voltas(30)
+    jogador, sombrinha = jogo.tela.jogador(), jogo.tela.fase.sombrinha
+    dedo(pygame.FINGERDOWN, L - 102, 236, 2)
+    voltas(8)
+    assert jogador.acao == "bater" and sombrinha.restantes == 5
+    dedo(pygame.FINGERUP, L - 102, 236, 2)
+    voltas(30)
+    for espera, restantes in ((40, 4), (150, 4), (30, 3)):      # o segundo toque é no descanso e não vale
+        dedo(pygame.FINGERDOWN, L - 48, 168, 3)
+        voltas(10)
+        foto(f"sombrinha{restantes}")
+        assert sombrinha.restantes == restantes, sombrinha.restantes
+        dedo(pygame.FINGERUP, L - 48, 168, 3)
+        voltas(espera)
 
 
 def jogar_fase(numero, tentativa):
@@ -221,6 +242,7 @@ if parte in ("menus", "tudo"):
     testar_tamanhos()
     testar_menus()
     testar_toques()
+    testar_sombrinha()
 if parte in ("fases", "tudo"):
     testar_fases([int(n) - 1 for n in sys.argv[2:]] or range(len(FASES)))
 if parte in ("luta", "tudo"):

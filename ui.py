@@ -2,7 +2,8 @@
 import pygame
 
 import sons
-from config import AMARELO, AZUL, BRANCO, CINZA, ESCURO, LARGURA, ROXO, VERDE, VERMELHO
+from config import (AMARELO, AZUL, BRANCO, CINZA, DESCANSO_SOMBRINHA, ESCURO, LARGURA, ROXO, SOMBRINHAS,
+                    VERDE, VERMELHO)
 from fonte import escrever
 from imagens import abrir, cortar
 
@@ -25,6 +26,27 @@ def painel_vidas(tela, vidas, total):
         desenhar_coracao(tela, 9 + i * 11, 8, i < vidas)
 
 
+DESENHO_SOMBRINHA = ["...Y...", ".RYBGR.", "RRYBGGR", "R.Y.G.R", "...M...", "...M...", "..MM..."]
+CORES_SOMBRINHA = {"R": VERMELHO, "Y": AMARELO, "B": (72, 138, 246), "G": VERDE, "M": (190, 130, 90)}
+
+
+def painel_sombrinhas(tela, sombrinha, y):
+    """Uma por arremesso que falta. A faixa embaixo enche durante o descanso."""
+    for n in range(SOMBRINHAS):
+        x, tem = 9 + n * 11, n < sombrinha.restantes
+        for cor_do_contorno in (True, False):
+            for j, linha in enumerate(DESENHO_SOMBRINHA):
+                for i, letra in enumerate(linha):
+                    if letra != "." and cor_do_contorno:
+                        tela.fill(ESCURO, (x + i - 1, y + j - 1, 3, 3))
+                    elif letra != ".":
+                        tela.set_at((x + i, y + j), CORES_SOMBRINHA[letra] if tem else (70, 60, 90))
+    if sombrinha.descanso and sombrinha.restantes:
+        largura = SOMBRINHAS * 11 - 4
+        tela.fill(ESCURO, (8, y + 9, largura + 2, 4))
+        tela.fill(AMARELO, (9, y + 10, round(largura * (1 - sombrinha.descanso / DESCANSO_SOMBRINHA)), 2))
+
+
 def painel_pontos(tela, pontos):
     escrever(tela, f"{pontos:06d}", (LARGURA - 8, 11), 1, AMARELO, "direita")
 
@@ -37,6 +59,7 @@ def painel_moedas(tela, moedas, x=7, y=18):
 def painel_da_fase(tela, fase):
     painel_vidas(tela, fase.jogador.vidas, 3)
     painel_moedas(tela, fase.moedas_ganhas)
+    painel_sombrinhas(tela, fase.sombrinha, 36)
     painel_pontos(tela, fase.pontos)
     tela.blit(abrir("lata"), (LARGURA - 64, 17))
     escrever(tela, f"{fase.coletados}/{fase.total_lixos}", (LARGURA - 8, 26), 1, BRANCO, "direita")

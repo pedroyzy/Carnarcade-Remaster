@@ -14,7 +14,8 @@ Madrugada e enfrente o Rei do Lixo na Ponte Duarte Coelho.
 |---|---|
 | Setas azuis, à esquerda | andar |
 | Seta verde, à direita | pular |
-| Estrela vermelha, à direita | atacar, só na luta final |
+| Sombrinha vermelha, à direita | bater; na luta final vira uma estrela e usa a arma |
+| Sombrinha roxa, à direita | arremessar a sombrinha: 5 por fase, uma a cada 2,5 segundos |
 | Pausa, no canto | pausar |
 | Voltar do Android | pausar ou voltar ao menu |
 

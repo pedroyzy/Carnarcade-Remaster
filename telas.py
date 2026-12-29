@@ -22,7 +22,8 @@ from fonte import escrever
 from imagens import abrir, cortar
 from level import Fase, quadro_do_foliao
 from player import desenhar_personagem
-from ui import (ListaDeBotoes, caixa, painel_da_fase, painel_moedas, painel_pontos, painel_vidas)
+from ui import (ListaDeBotoes, caixa, painel_da_fase, painel_moedas, painel_pontos,
+                painel_sombrinhas, painel_vidas)
 
 CONFIRMAR = (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE)
 MEIO = LARGURA // 2
@@ -254,13 +255,14 @@ class Ajuda(Tela):
         escrever(tela, "Como jogar", (MEIO, 24), 2, AMARELO)
         for i, (tecla, frase) in enumerate((
                 ("Botões azuis", "andar"), ("Botão verde", "pular"),
-                ("Botão vermelho", "atacar, na luta final"), ("Botão do canto", "pausar"))):
-            escrever(tela, tecla, (MEIO - 10, 50 + i * 14), 1, (86, 220, 226), "direita")
-            escrever(tela, frase, (MEIO + 10, 50 + i * 14), 1, BRANCO, "esquerda")
+                ("Botão vermelho", "bater, ou usar a arma na luta"),
+                ("Botão roxo", "jogar a sombrinha, 5 por fase"), ("Botão do canto", "pausar"))):
+            escrever(tela, tecla, (MEIO - 10, 44 + i * 14), 1, (86, 220, 226), "direita")
+            escrever(tela, frase, (MEIO + 10, 44 + i * 14), 1, BRANCO, "esquerda")
         coisas = [("garrafa", "Recolha os quatro tipos de lixo."),
                   ("moeda", "Junte moedas para comprar uma arma."),
                   ("capanga_parado", "Pule em cima do capanga ou fuja dele."),
-                  ("latinha", "Pule a latinha e o folião que vêm correndo."),
+                  ("latinha", "Pule a latinha e as provas do professor."),
                   ("mancha", "A mancha faz escorregar.")]
         for i, (imagem, frase) in enumerate(coisas):
             y = 122 + i * 22
@@ -540,6 +542,7 @@ class Luta(ComPausa):
     def desenhar(self, tela):
         self.luta.desenhar(tela)
         painel_vidas(tela, self.luta.jogador.vidas, VIDAS_NA_LUTA)
+        painel_sombrinhas(tela, self.luta.sombrinha, 20)
         painel_pontos(tela, self.luta.pontos)
         self.desenhar_pausa(tela)
 

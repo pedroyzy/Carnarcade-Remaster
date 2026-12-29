@@ -2,7 +2,7 @@
 title = Carnarcade
 package.name = carnarcade
 package.domain = br.carnarcade
-version = 1.0
+version = 1.1
 
 source.dir = .
 source.include_exts = py,png,wav
@@ -15,6 +15,8 @@ p4a.branch = v2023.09.16
 orientation = landscape
 fullscreen = 1
 icon.filename = %(source.dir)s/android/icone.png
+icon.adaptive_foreground.filename = %(source.dir)s/android/icone_frente.png
+icon.adaptive_background.filename = %(source.dir)s/android/icone_fundo.png
 presplash.filename = %(source.dir)s/android/abertura.png
 android.presplash_color = #211830
 

@@ -5,10 +5,10 @@ inteira ganha a largura que faltar, o jogo fica no meio e os polegares ficam nas
 """
 import pygame
 
-from config import ALTURA, AMARELO, AZUL, BRANCO, ESCURO, LARGURA, ROSA, VERDE, VERMELHO
+from config import ALTURA, AMARELO, AZUL, BRANCO, ESCURO, LARGURA, ROSA, ROXO, VERDE, VERMELHO
 
 TECLAS = {"esquerda": pygame.K_LEFT, "direita": pygame.K_RIGHT,
-          "pular": pygame.K_SPACE, "atacar": pygame.K_x}
+          "pular": pygame.K_SPACE, "atacar": pygame.K_x, "jogar": pygame.K_c}
 TOPO_DOS_CONTROLES = 100        # acima disto, tocar não anda nem pula
 LARGURA_MAXIMA = 660
 
@@ -36,9 +36,10 @@ class Controles:
         self.largura = largura
         self.margem = (largura - LARGURA) // 2      # onde o jogo começa
         self.dedos = {}                             # cada dedo na tela: o botão que ele aperta
-        self.com_ataque = False
+        self.com_ataque = False                     # na luta final, o botão vermelho usa a arma
         self.botoes = {"esquerda": ((34, 232), 27), "direita": ((98, 232), 27),
                        "pular": ((largura - 36, 230), 29), "atacar": ((largura - 102, 236), 25),
+                       "jogar": ((largura - 48, 168), 23),
                        "pausa": ((largura - 20, 52), 14)}
         self.desenhos = {}
         self.laterais = self.criar_laterais()
@@ -54,7 +55,9 @@ class Controles:
         if x < self.largura * 0.42:
             return "esquerda" if x < 66 else "direita"
         if x > self.largura * 0.58:
-            return "atacar" if self.com_ataque and x < self.largura - 69 else "pular"
+            if y < 196:
+                return "jogar" if x > self.largura - 110 else None
+            return "atacar" if x < self.largura - 69 else "pular"
         return None
 
     def tratar_evento(self, evento):
@@ -115,7 +118,7 @@ class Controles:
         raio = self.botoes[nome][1]
         imagem = pygame.Surface((raio * 2 + 2, raio * 2 + 2), pygame.SRCALPHA)
         c = raio + 1
-        cor = {"pular": VERDE, "atacar": VERMELHO}.get(nome, AZUL)
+        cor = {"pular": VERDE, "atacar": VERMELHO, "jogar": ROXO}.get(nome, AZUL)
         pygame.draw.circle(imagem, (*ESCURO, 190), (c, c), raio)
         pygame.draw.circle(imagem, (*cor, 230 if apertado else 120), (c, c), raio - 2)
         pygame.draw.circle(imagem, (*(AMARELO if apertado else BRANCO), 220), (c, c), raio - 1, 2)
@@ -126,6 +129,16 @@ class Controles:
         elif nome == "pular":
             pygame.draw.polygon(imagem, branco, [(c, c - 13), (c - 12, c + 1), (c + 12, c + 1)])
             imagem.fill(branco, (c - 4, c + 1, 9, 10))
+        elif nome == "jogar" or nome == "atacar" and not self.com_ataque:       # a sombrinha
+            y = c - 1
+            pygame.draw.circle(imagem, branco, (c, y), 11, draw_top_left=True, draw_top_right=True)
+            imagem.fill(branco, (c - 1, y, 2, 11))
+            imagem.fill(branco, (c - 5, y + 9, 5, 2))
+            for x in (c - 4, c + 3):
+                pygame.draw.line(imagem, (*cor, 255), (x, y), (c, y - 10))
+            if nome == "jogar":             # riscos de quem vai voando
+                for i in range(3):
+                    imagem.fill(branco, (c - 18 + i, y - 8 + i * 5, 5, 2))
         elif nome == "atacar":              # estrela de estouro
             pygame.draw.polygon(imagem, branco, [
                 (c, c - 13), (c + 3, c - 4), (c + 12, c - 5), (c + 5, c + 2), (c + 8, c + 11),
@@ -138,9 +151,7 @@ class Controles:
     def desenhar(self, tela):
         apertados = set(self.dedos.values())
         for nome, ((x, y), raio) in self.botoes.items():
-            if nome == "atacar" and not self.com_ataque:
-                continue
-            chave = (nome, nome in apertados)
+            chave = (nome, nome in apertados, self.com_ataque)
             if chave not in self.desenhos:
-                self.desenhos[chave] = self.criar_botao(*chave)
+                self.desenhos[chave] = self.criar_botao(nome, nome in apertados)
             tela.blit(self.desenhos[chave], (x - raio - 1, y - raio - 1))

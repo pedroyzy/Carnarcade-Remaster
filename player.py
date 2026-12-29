@@ -9,11 +9,14 @@ from imagens import cortar
 LADO = 64                   # tamanho de cada quadro da tira
 MEIO, PES = 28, 56          # onde ficam o meio do corpo e os pés no quadro
 # quantas voltas do jogo cada quadro da animação dura
-ANIMACOES = {"parado": 7, "andar": 4, "pular": 1, "pousar": 4, "danca": 4, "dano": 5, "triste": 9}
+ANIMACOES = {"parado": 7, "andar": 4, "pular": 1, "pousar": 4, "danca": 4, "dano": 5, "triste": 9,
+             "bater": 3, "jogar": 4}
 
 ESQUERDA = (pygame.K_LEFT, pygame.K_a)
 DIREITA = (pygame.K_RIGHT, pygame.K_d)
 PULO = (pygame.K_SPACE, pygame.K_UP, pygame.K_w)
+BATER = (pygame.K_x, pygame.K_k, pygame.K_LCTRL, pygame.K_RCTRL)
+ARREMESSAR = (pygame.K_c, pygame.K_l)
 
 
 def desenhar_personagem(tela, quem, animacao, contador, x, pes, para_esquerda=False, escala=1):
@@ -42,10 +45,21 @@ class Jogador(Corpo):
         self.contador = 0
         self.pousando = 0           # tempo com os joelhos dobrados, depois de cair
         self.lugar_seguro = (x, chao)
+        self.pediu_golpe = self.pediu_arremesso = 0
+        self.acao, self.tempo_da_acao, self.fim_da_acao = "", 0, 0      # "bater" ou "jogar"
 
     def tratar_evento(self, evento):
         if evento.type == pygame.KEYDOWN and evento.key in PULO:
             self.pediu_pulo = 7
+        elif evento.type == pygame.KEYDOWN and evento.key in BATER:
+            self.pediu_golpe = 7
+        elif evento.type == pygame.KEYDOWN and evento.key in ARREMESSAR:
+            self.pediu_arremesso = 7
+
+    def agir(self, acao, duracao):
+        """Começa a bater ou a arremessar a sombrinha."""
+        self.acao, self.tempo_da_acao, self.fim_da_acao = acao, 0, duracao
+        self.pediu_golpe = self.pediu_arremesso = 0
 
     def atualizar(self, mapa, lento, teclas=None):
         teclas = teclas or pygame.key.get_pressed()
@@ -53,6 +67,11 @@ class Jogador(Corpo):
         self.segurando_pulo = any(teclas[t] for t in PULO)
         self.protegido = max(0, self.protegido - 1)
         self.tonto = max(0, self.tonto - 1)
+        self.pediu_golpe = max(0, self.pediu_golpe - 1)
+        self.pediu_arremesso = max(0, self.pediu_arremesso - 1)
+        self.tempo_da_acao += 1
+        if self.tonto or self.tempo_da_acao >= self.fim_da_acao:
+            self.acao = ""
         if self.tonto:
             direcao = 0
 
@@ -82,7 +101,8 @@ class Jogador(Corpo):
             forca, freio = 0.25, 0.3
         if direcao:
             self.vx += direcao * forca
-            self.para_esquerda = direcao < 0
+            if not self.acao:               # não vira no meio do golpe
+                self.para_esquerda = direcao < 0
         elif not self.tonto:
             self.vx = max(0, abs(self.vx) - freio) * (1 if self.vx > 0 else -1)
         if not self.tonto:
@@ -128,6 +148,8 @@ class Jogador(Corpo):
     def animar(self, direcao):
         if self.tonto:
             nova = "dano"
+        elif self.acao:
+            nova = self.acao
         elif self.fora_do_chao > 4:
             nova = "pular"
         elif direcao or abs(self.vx) > 0.6:
@@ -142,7 +164,7 @@ class Jogador(Corpo):
     def desenhar(self, tela, camera):
         if self.protegido and not self.tonto and self.protegido // 4 % 2:
             return                          # pisca enquanto está protegido
-        contador = self.contador
+        contador = self.tempo_da_acao if self.acao else self.contador
         if self.animacao == "pular":
             contador = sum(self.vy > v for v in (-4.2, -1.4, 1, 3))      # do impulso até a queda
         desenhar_personagem(tela, sons.opcoes["personagem"], self.animacao, contador,
