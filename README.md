@@ -11,7 +11,7 @@
 <p align="center">
   <a href="#jogar"><img src="previa/botao-pc.png" height="46" alt="Jogar no PC" /></a>
   &nbsp;
-  <a href="https://github.com/pedroyzy/Carnarcade-Remaster-Mobile/raw/aplicativo/Carnarcade-1.1.apk"><img src="previa/botao-android.png" height="46" alt="Baixar para Android" /></a>
+  <a href="https://github.com/pedroyzy/Carnarcade-Remaster/raw/aplicativo/Carnarcade-1.1.apk"><img src="previa/botao-android.png" height="46" alt="Baixar para Android" /></a>
 </p>
 
 <p align="center"><img src="previa/bandeirinhas.png" width="100%" alt="" /></p>
@@ -188,6 +188,19 @@
   </tr>
 </table>
 
+<h2 align="center"><img src="previa/titulo-versoes.png" height="58" alt="PC e celular" /></h2>
+
+<table>
+  <tr>
+    <td width="50%"><img src="previa/versao-pc.gif" width="100%" alt="O jogo rodando em um monitor de computador" /></td>
+    <td width="50%"><img src="previa/versao-celular.gif" width="100%" alt="O jogo rodando em um celular, com os botões na tela" /></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>No computador:</b> jogue com o teclado, em janela ou em tela cheia.</td>
+    <td valign="top"><b>No celular Android:</b> o mesmo jogo, com botões na tela para os dedos.</td>
+  </tr>
+</table>
+
 <p align="center"><img src="previa/bandeirinhas.png" width="100%" alt="" /></p>
 
 <a name="jogar"></a>
@@ -208,10 +221,10 @@ O jogo foi testado no Windows, com Python 3.13 e Pygame 2.6.1.
 
 ### No celular Android
 
-1. Baixe o [aplicativo do Carnarcade](https://github.com/pedroyzy/Carnarcade-Remaster-Mobile/raw/aplicativo/Carnarcade-1.1.apk) (33 MB).
+1. Baixe o [aplicativo do Carnarcade](https://github.com/pedroyzy/Carnarcade-Remaster/raw/aplicativo/Carnarcade-1.1.apk) (33 MB).
 2. Toque no arquivo e aceite instalar um aplicativo de fora da loja.
 
-O código da versão de celular fica no [Carnarcade Remaster Mobile](https://github.com/pedroyzy/Carnarcade-Remaster-Mobile).
+O código da versão de celular fica na pasta [`mobile`](mobile).
 
 <details>
 <summary><b>Para quem quer mexer no código</b></summary>
@@ -232,6 +245,7 @@ O jogo é feito em Python com Pygame.
 | `config.py` | velocidade, pulo, vidas e pontos |
 | `assets/` | imagens e sons |
 | `ferramentas/` | programas que geram os desenhos e os sons |
+| `mobile/` | a versão de celular, com o código e os testes dela |
 
 Para mudar a dificuldade, altere o `config.py`. Para criar ou mudar um mapa, abra o `fases.py`: as fases são desenhadas com letras.
 

@@ -1,0 +1,77 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", "!mobile/**.md", ".github/workflows/apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: pip install pygame==2.6.1
+      - run: python testes/testar.py
+        working-directory: mobile
+
+  apk:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Guarda o Android SDK e a assinatura de teste, para a proxima vez ser mais rapida
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer
+            ~/.android/debug.keystore
+          key: buildozer-${{ hashFiles('mobile/buildozer.spec') }}
+          # Se o buildozer.spec mudar, reaproveita o cache anterior em vez de baixar tudo de novo
+          restore-keys: buildozer-
+
+      - name: Programas necessarios
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config cmake \
+            zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 libffi-dev libssl-dev
+          pip install "setuptools<66" wheel "cython==0.29.37" "buildozer==1.5.0"
+
+      # O Buildozer baixa o Ant sem tentar de novo; aqui ele é baixado com novas tentativas
+      - name: Baixar o Ant
+        run: |
+          mkdir -p ~/.buildozer/android/platform
+          if [ ! -d ~/.buildozer/android/platform/apache-ant-1.9.4 ]; then
+            curl -4 -fL --retry 5 --retry-delay 10 --retry-all-errors -o /tmp/ant.tar.gz \
+              https://archive.apache.org/dist/ant/binaries/apache-ant-1.9.4-bin.tar.gz
+            tar -xzf /tmp/ant.tar.gz -C ~/.buildozer/android/platform
+          fi
+
+      - name: Gerar o APK
+        run: buildozer android debug
+        working-directory: mobile
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carnarcade-apk
+          path: mobile/bin/*.apk
+          if-no-files-found: error
