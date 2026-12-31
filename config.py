@@ -32,6 +32,12 @@ SAIR_DO_CHEIO = 75      # depois de encher, os efeitos só passam abaixo disto
 FESTA_ABAIXO_DE = 15    # com a barra baixa assim, os foliões dançam
 FESTA_COLETA_MINIMA = 5 # e com pelo menos esse tanto de lixo recolhido
 
+# Sombrinha
+SOMBRINHAS = 5          # quantas dá para arremessar em cada fase
+DESCANSO_SOMBRINHA = 150    # quadros entre um arremesso e outro: 2 segundos e meio
+DANO_SOMBRINHA = 3      # quanto o arremesso tira do chefão
+PONTOS_REBATER = 20     # por prova ou latinha derrubada
+
 # Cores
 ESCURO = (30, 22, 42)
 BRANCO = (255, 255, 255)

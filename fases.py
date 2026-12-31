@@ -9,13 +9,14 @@ Os mapas são desenhados com letras, em trechos que se juntam da esquerda para a
 A última linha de cada trecho é o chão: "G" é piso e "_" é buraco.
     o moeda     g garrafa   l lata   c copo   f confete
     # caixa de som (sólida)        = tábua (dá para atravessar por baixo)
-    r capanga   m mancha   L latinha rolando   F folião correndo
+    r capanga   m mancha   L latinha rolando   P professor que joga provas
     n folião que assiste   M enfeite do lugar   E fim da fase
 """
 
 FASES = [
     {"nome": "Shopping Recife", "hora": "Fim de tarde", "lugar": "shopping", "ceu": (0.0, 0.4),
-     "dicas": [(60, "Setas para andar"), (330, "Espaço para pular"), (700, "Pegue o lixo e guarde as moedas")],
+     "dicas": [(60, "Setas para andar"), (330, "Espaço para pular"), (700, "Pegue o lixo e guarde as moedas"),
+               (1100, "X bate e C joga a sombrinha")],
      "mapa": [
          ["",
           "",
@@ -163,7 +164,7 @@ FASES = [
           "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"],
      ]},
     {"nome": "Fafire", "hora": "Noite", "lugar": "fafire", "ceu": (1.8, 2.0),
-     "dicas": [(200, "Tem folião com pressa: pule!")],
+     "dicas": [(60, "O professor joga provas: pule!")],
      "mapa": [
          ["",
           "",
@@ -171,7 +172,7 @@ FASES = [
           "",
           "",
           "",
-          "     n   M  f    l  F  n   c    g   n",
+          "     n   M  f    l   P  n  c    g   n",
           "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"],
          ["",
           "",
@@ -179,7 +180,7 @@ FASES = [
           "        oc       ol",
           "    o   ===    o ===",
           "    #o",
-          "  g ##  n   M    r  f    n   F   g",
+          "  g ##  n   M    r  f    n   P   g",
           "GGGGGGGGGGGGGG___GGGGGGGGGGGGGGGGGGGGGGG"],
          ["",
           "       og",
@@ -187,7 +188,7 @@ FASES = [
           "   o        o   ===",
           "   ===      ===       o",
           "",
-          "  f   n   m   M     r   n   l    F  c",
+          "  f   n   m   M     r   n   l    P  c",
           "GGGGGGGGGGGGGGGGGGGGGG__GGGGGGGGGGGGGGGGG"],
          ["",
           "",
@@ -203,7 +204,7 @@ FASES = [
           "       ===   of",
           "  o          ====  o        o",
           "  ##               ##o",
-          "  ##  c  n   m    r  ## M  l  n  F  g",
+          "  ##  c  n   m    r  ## M  l  n  g   P",
           "GGGGGGGGGGGGGGGGGGGGGGGGGGGG__GGGGGGGGGG"],
          ["",
           "",
@@ -239,7 +240,7 @@ FASES = [
           "   o    o     og",
           "   #    ##    ===",
           "  o#    ##",
-          "  ## l  ## c     n   M  F   f   n  L  l",
+          "  ## l  ## c     n   M  L   f   n  L  l",
           "GGGGGGGGGGGGGG__GGGGGGGGGGGGGGGGGGGGGGGGG"],
          ["",
           "   og       oc      ol",
@@ -255,7 +256,7 @@ FASES = [
           "",
           "   of    oc   o            o",
           "   ===   ===  ##",
-          " n            ## l  n  F  M  g  r   c",
+          " n            ## l  n     M  g L r   c",
           "GGG___GGG___GGGGGGGGGGGGGGG__GGGGGGGGGGG"],
          ["",
           "",
@@ -283,7 +284,7 @@ FASES = [
           "",
           "",
           "",
-          "     n    M   l   F  g   n   r  c   f",
+          "     n    M   l   L  g   n   r  c   f",
           "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"],
          ["",
           "",
@@ -299,7 +300,7 @@ FASES = [
           "    og      o",
           "    === o   ## ooc",
           "        #  o##  ===",
-          "  l  n  #  ###      m  f  F n   r   g",
+          "  l  n  #  ###      m Lf    n   r   g",
           "GGGGGGGGGGGGGG___GGGGGGGGGGGGGGGGGGGGGG"],
          ["",
           "   oc     ol     og",
@@ -315,7 +316,7 @@ FASES = [
           "",
           "  og    of    ol",
           "  ===   ===   ===",
-          " n                   n  F  c  m   r  g",
+          " n                   n  L  c  m   r  g",
           "GG___GGG___GGG___GGGGGGGGGGGGGGGGGGGGGG"],
          ["",
           "",
@@ -323,7 +324,7 @@ FASES = [
           "  o  === o   ===",
           "  ##     ===        o      o",
           "  ##                ##",
-          "  ## f  n   M   r   ##  L    g n  F  l",
+          "  ## f  n   M   r   ##  L    g n  L  l",
           "GGGGGGGGG___GGGGGGGGGGGGGG___GGGGGGGGGG"],
          ["",
           "",

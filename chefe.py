@@ -6,7 +6,7 @@ import pygame
 import sons
 from armas import ARMAS, atirar
 from cenario import Cenario
-from config import (AMARELO, BRANCO, CHAO, LARGURA, PONTOS_LIXO, PONTOS_VIDA, VIDA_CHEFE,
+from config import (AMARELO, BRANCO, CHAO, DANO_SOMBRINHA, LARGURA, PONTOS_LIXO, PONTOS_VIDA, VIDA_CHEFE,
                     VIDAS_NA_LUTA, VERMELHO)
 from corpo import Corpo
 from efeitos import Efeitos
@@ -16,6 +16,7 @@ from imagens import cortar
 from item import Lixo
 from level import FoliaoParado, Mapa
 from player import Jogador
+from sombrinha import Sombrinha
 
 QUADRO, PES_DO_QUADRO = 144, 123
 # quantas voltas do jogo cada quadro dura
@@ -242,6 +243,7 @@ class LutaFinal:
         self.jogador = Jogador(70, CHAO)
         self.jogador.vidas = VIDAS_NA_LUTA
         self.arma = partida.arma
+        self.sombrinha = Sombrinha()
         self.pontos = partida.pontos
         self.chefe = ReiDoLixo()
         self.tiros, self.sacos, self.ondas, self.capangas, self.lixos = [], [], [], [], []
@@ -259,6 +261,7 @@ class LutaFinal:
         self.jogador.atualizar(self.mapa, False, teclas)
         self.efeitos.passos(self.jogador)
         self.usar_arma(teclas)
+        self.sombrinha.atualizar(self.jogador, self.mapa, pode_bater=False)     # aqui o X é a arma
         self.chefe.atualizar(self)
         for coisa in self.tiros + self.sacos + self.ondas:
             coisa.atualizar()
@@ -291,6 +294,16 @@ class LutaFinal:
                 if tiro.vivo and not capanga.fuga and tiro.area.colliderect(capanga.area):
                     tiro.vivo = tiro.arma == "trombone"     # a onda de som atravessa os capangas
                     capanga.fuga = 150
+                    sons.tocar("rato")
+        for sombrinha in self.sombrinha.voando:
+            if vivo and sombrinha.vivo and sombrinha.area.colliderect(chefe.area):
+                sombrinha.vivo = False
+                chefe.levar(DANO_SOMBRINHA)
+                self.efeitos.estouro(sombrinha.area.center, quantas=12)
+                self.efeitos.texto(str(DANO_SOMBRINHA), (chefe.meio, chefe.y), AMARELO)
+            for capanga in self.capangas:
+                if sombrinha.vivo and sombrinha.area.colliderect(capanga.area) and capanga.apanhar():
+                    sombrinha.vivo = False
                     sons.tocar("rato")
         for saco in self.sacos:
             if saco.area.colliderect(jogador.area) and not saco.abriu:
@@ -341,7 +354,7 @@ class LutaFinal:
         self.chefe.desenhar(tela)
         for coisa in self.capangas:
             coisa.desenhar(tela, 0)
-        for coisa in self.tiros + self.sacos + self.ondas:
+        for coisa in self.tiros + self.sacos + self.ondas + self.sombrinha.voando:
             coisa.desenhar(tela)
         self.jogador.desenhar(tela, 0)
         self.efeitos.desenhar(tela)
@@ -353,7 +366,7 @@ class LutaFinal:
         self.desenhar_vida(tela)
         if self.chefe.estado == "entrada" or self.tempo < 150:
             escrever(tela, "Rei do Lixo", (LARGURA // 2, 76), 3, VERMELHO)
-            escrever(tela, "X ataca", (LARGURA // 2, 104), 1, BRANCO)
+            escrever(tela, "X ataca. C joga a sombrinha", (LARGURA // 2, 104), 1, BRANCO)
 
     def desenhar_vida(self, tela):
         escrever(tela, "Rei do Lixo", (LARGURA // 2, 246), 1, AMARELO)
