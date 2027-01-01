@@ -5,7 +5,7 @@ import sons
 from cenario import Cenario
 from config import (ALTURA, BLOCO, CHAO, FESTA_ABAIXO_DE, FESTA_COLETA_MINIMA, LARGURA,
                     LIMPA_COLETAR, LINHAS, POLUICAO_INICIAL, PONTOS_LIXO, SAIR_DO_CHEIO,
-                    SUJA_IGNORAR, AMARELO, BRANCO, VERDE)
+                    RETA_FINAL, SUJA_IGNORAR, TEMPO_TENSAO, AMARELO, BRANCO, VERDE)
 from efeitos import Efeitos
 from enemy import Capanga, Latinha, Mancha, Professor, aviso
 from fases import FASES
@@ -139,6 +139,8 @@ class Fase:
         self.festa = False          # rua limpa: dança, música animada e pontos em dobro
         self.aviso_festa = 0        # tempo que a frase da festa fica na tela
         self.coletados = 0
+        self.tensao = 0             # tempo de música animada depois de levar dano
+        self.reta_final = False     # passou da marca: música animada até o fim da fase
         self.camera = 0.0
         self.tempo = 0
         self.terminou = False
@@ -193,6 +195,7 @@ class Fase:
     def atualizar(self, teclas=None):
         self.tempo += 1
         jogador = self.jogador
+        vidas = jogador.vidas
         jogador.escorregando = False
         for inimigo in self.inimigos:       # a mancha avisa antes de o jogador andar
             if isinstance(inimigo, Mancha):
@@ -209,8 +212,21 @@ class Fase:
         self.conferir_ignorados()
         self.efeitos.atualizar()
         self.aviso_festa = max(0, self.aviso_festa - 1)
+        self.escolher_musica(levou_dano=jogador.vidas < vidas)
         if jogador.area.colliderect(self.saida.area):
             self.terminou = True
+
+    def escolher_musica(self, levou_dano):
+        """Dano e reta final pedem a música animada; rua suja, a principal torta."""
+        self.tensao = TEMPO_TENSAO if levou_dano else max(0, self.tensao - 1)
+        if self.jogador.meio > self.mapa.largura * RETA_FINAL:
+            self.reta_final = True
+        if self.tensao:
+            sons.clima("intensa")
+        elif self.cheio:
+            sons.clima("suja")
+        else:
+            sons.clima("intensa" if self.reta_final else "normal")
 
     def cair(self):
         self.jogador.vidas -= 1
@@ -297,7 +313,6 @@ class Fase:
             sons.tocar("festa")
             self.aviso_festa = 150
         self.festa = festa
-        sons.clima("suja" if self.cheio else "festa" if self.festa else "normal")
 
     def limpeza(self):
         """De 0 a 100: quanto do lixo da fase foi recolhido."""

@@ -1,4 +1,4 @@
-"""Compõe as músicas do Carnarcade: frevo de rua, frevo de bloco e maracatu.
+"""Compõe as músicas do menu e do final. As das fases e do chefão são do Pedro (.ogg).
 
 Nenhuma gravação foi usada: as melodias foram escritas para este jogo e os
 instrumentos (metais, sax, flauta, tuba, caixa, surdo, alfaia...) são contas.
@@ -323,10 +323,5 @@ def mixar(faixa):
 
 
 if __name__ == "__main__":
-    # as três versões da fase têm o mesmo tamanho: o jogo toca juntas e troca o volume
-    salvar("musica_normal", mixar(frevo(142, "AB")), 0.44)
-    salvar("musica_festa", mixar(frevo(142, "AB", festa=True)), 0.47)
-    salvar("musica_suja", estragar(mixar(frevo(142, "AB", desafinar=0.955))), 0.42)
     salvar("musica_menu", mixar(frevo_de_bloco(104)), 0.42)
-    salvar("musica_chefe", mixar(maracatu(104)), 0.47)
     salvar("musica_final", mixar(frevo(152, "BA", festa=True)), 0.50)

@@ -274,7 +274,7 @@ class Ajuda(Tela):
 
 
 class Creditos(Ajuda):
-    LINHAS = ["Ideia e direção: Pedro Rocha", "", "Programação, desenhos e sons", "feitos com o Claude (IA)", "",
+    LINHAS = ["Ideia, direção e músicas:", "Pedro Rocha", "Programação, desenhos e sons", "feitos com o Claude (IA)", "",
               "Rei do Lixo e capanga animados", "a partir das imagens do Pedro", "",
               "Lugares desenhados a partir de fotos", "do Recife e da Arena Pernambuco"]
 

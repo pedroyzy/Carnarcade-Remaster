@@ -24,6 +24,7 @@ if hasattr(pygame.transform, "grayscale"):
 
 import config
 import main
+import sons
 from fases import FASES
 from partida import Partida
 from toque import largura_da_tela
@@ -215,6 +216,41 @@ def testar_loja_e_luta():
     assert jogo.nome == "menu"
 
 
+def testar_musicas():
+    """Principal no começo, animada com dano e na reta final, torta na rua suja, e a do chefão."""
+    jogo.partida.nova()
+    jogo.trocar_tela("menu")
+    jogo.trocar_tela("jogo")
+    fase = jogo.tela.fase
+    voltas(40)
+    assert sons._faixa == "normal"
+    fase.jogador.vidas = 9
+    fase.cair()                         # fora de atualizar: avisa o dano na mão
+    fase.escolher_musica(levou_dano=True)
+    voltas(40)
+    assert sons._faixa == "intensa" and sons._volume == 1
+    jogo.tela.pausar(True)
+    sons.clima("normal")
+    voltas(40)
+    assert sons._faixa == "intensa"     # pausado não troca
+    jogo.tela.pausar(False)
+    fase.tensao = 0
+    voltas(40)
+    assert sons._faixa == "normal"
+    fase.sujar(100)
+    voltas(40)
+    assert sons._faixa == "suja"
+    fase.sujar(-100)
+    fase.lixos, fase.inimigos, fase.gatilhos = [], [], []
+    fase.jogador.__init__(fase.mapa.largura * config.RETA_FINAL + 5, config.CHAO)
+    voltas(40)
+    assert sons._faixa == "intensa"
+    jogo.trocar_tela("luta")
+    assert sons._musica == "chefe" and sons._faixa is None and pygame.mixer.music.get_busy()
+    jogo.trocar_tela("menu")
+    assert sons._musica == "menu"
+
+
 def testar_o_resto():
     jogo.trocar_tela("derrota")
     voltas(30)
@@ -247,6 +283,8 @@ if parte in ("fases", "tudo"):
     testar_fases([int(n) - 1 for n in sys.argv[2:]] or range(len(FASES)))
 if parte in ("luta", "tudo"):
     testar_loja_e_luta()
+if parte in ("musicas", "tudo"):
+    testar_musicas()
 if parte in ("resto", "tudo"):
     testar_o_resto()
 print("Tudo certo:", parte, *sys.argv[2:])

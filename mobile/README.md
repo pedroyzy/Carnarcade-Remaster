@@ -20,7 +20,7 @@ Dá para andar, pular e atacar ao mesmo tempo. Se chegar uma ligação, o jogo p
 
 ## 📱 Como instalar
 
-1. Baixe o [aplicativo do Carnarcade](https://github.com/pedroyzy/Carnarcade-Remaster/raw/aplicativo/Carnarcade-1.1.apk) (33 MB).
+1. Baixe o [aplicativo do Carnarcade](https://github.com/pedroyzy/Carnarcade-Remaster/raw/aplicativo/Carnarcade-1.2.apk) (37 MB).
 2. Toque no arquivo e aceite instalar um aplicativo de fora da loja.
 
 Funciona a partir do Android 5.0.

@@ -2,10 +2,10 @@
 title = Carnarcade
 package.name = carnarcade
 package.domain = br.carnarcade
-version = 1.1
+version = 1.2
 
 source.dir = .
-source.include_exts = py,png,wav
+source.include_exts = py,png,wav,ogg
 source.exclude_dirs = testes,android,ferramentas,previa,bin,.github,.buildozer
 
 # Versoes presas de proposito: o Pygame do Android e o 2.1.0, que combina com o Python 3.10

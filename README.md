@@ -11,7 +11,7 @@
 <p align="center">
   <a href="#jogar"><img src="previa/botao-pc.png" height="46" alt="Jogar no PC" /></a>
   &nbsp;
-  <a href="https://github.com/pedroyzy/Carnarcade-Remaster/raw/aplicativo/Carnarcade-1.1.apk"><img src="previa/botao-android.png" height="46" alt="Baixar para Android" /></a>
+  <a href="https://github.com/pedroyzy/Carnarcade-Remaster/raw/aplicativo/Carnarcade-1.2.apk"><img src="previa/botao-android.png" height="46" alt="Baixar para Android" /></a>
 </p>
 
 <p align="center"><img src="previa/bandeirinhas.png" width="100%" alt="" /></p>
@@ -221,7 +221,7 @@ O jogo foi testado no Windows, com Python 3.13 e Pygame 2.6.1.
 
 ### No celular Android
 
-1. Baixe o [aplicativo do Carnarcade](https://github.com/pedroyzy/Carnarcade-Remaster/raw/aplicativo/Carnarcade-1.1.apk) (33 MB).
+1. Baixe o [aplicativo do Carnarcade](https://github.com/pedroyzy/Carnarcade-Remaster/raw/aplicativo/Carnarcade-1.2.apk) (37 MB).
 2. Toque no arquivo e aceite instalar um aplicativo de fora da loja.
 
 O código da versão de celular fica na pasta [`mobile`](mobile).
